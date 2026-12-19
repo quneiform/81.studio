@@ -3,7 +3,7 @@
   "qrate": {
     "name": "81.studio.landing",
     "version": "0.5.0",
-    "manifest_sha256": "992b88dc13079b6cbf589774d1afd063c7ad3941c16a7cd37b4a51918a703702"
+    "manifest_sha256": "ed55fc497dc8e2baffa162b4f8b0dbf3d8cec35d5ee8552ba6cc67f96547d32d"
   },
   "host": "81.studio",
   "interface": "static-site/1",
@@ -14,14 +14,16 @@
   "inputs": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "CNAME": "6b64190ed11fcf38c89096e298a4019e6cec296c916016674eff0fc9ce749d29",
+    "functions/api/contact.js": "9ea06cb4a358c829c32a497bce32efc0f7f20979c243d3c878ff33312f595b2f",
     "hradtoraed.wasm": "b74046d703591053ab3b3f0c244b1c1bcb771db35535d122ee4dcfa89deecca9",
-    "index.html": "3966516710f1e750fc3b14f60ec67823444fe3a558b31008493c5a65f05cb454"
+    "index.html": "34bd3fd30d91877bca8915a91cd64d1faced5f7c9fd25e3c3d923db0c10c9a8a"
   },
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "CNAME": "6b64190ed11fcf38c89096e298a4019e6cec296c916016674eff0fc9ce749d29",
+    "functions/api/contact.js": "9ea06cb4a358c829c32a497bce32efc0f7f20979c243d3c878ff33312f595b2f",
     "hradtoraed.wasm": "b74046d703591053ab3b3f0c244b1c1bcb771db35535d122ee4dcfa89deecca9",
-    "index.html": "3966516710f1e750fc3b14f60ec67823444fe3a558b31008493c5a65f05cb454"
+    "index.html": "34bd3fd30d91877bca8915a91cd64d1faced5f7c9fd25e3c3d923db0c10c9a8a"
   },
-  "build": "caeb6b99a12d082ebcba8d272fddaa1986ee025445a1adcabeab6ceda0a1ee69"
+  "build": "d6147258816b14fbc19930987f08a0bd4f634910465ff865546433e4864d308f"
 }

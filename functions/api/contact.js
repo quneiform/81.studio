@@ -1,0 +1,149 @@
+// Cloudflare Pages Function: POST /api/contact -> Resend API
+// Configure RESEND_API_KEY (secret) and optionally CONTACT_FROM / CONTACT_TO
+// in Cloudflare Pages -> studio81-landing -> Settings -> Environment variables.
+
+const ALLOWED_ORIGINS = new Set([
+  "https://81.studio",
+  "https://www.81.studio",
+  "https://studio81-landing.pages.dev",
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.studio81-landing\.pages\.dev$/i.test(origin)) return true;
+  if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(origin)) return true;
+  return false;
+}
+
+function jsonResponse(body, status, origin) {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  };
+  if (origin && isAllowedOrigin(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Vary"] = "Origin";
+  }
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+export async function onRequestOptions(context) {
+  const origin = context.request.headers.get("Origin") || "";
+  if (!isAllowedOrigin(origin)) {
+    return new Response(null, { status: 403 });
+  }
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": origin || "https://81.studio",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "Vary": "Origin",
+    },
+  });
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  const origin = request.headers.get("Origin") || "";
+  if (!isAllowedOrigin(origin)) {
+    return jsonResponse({ ok: false, error: "Origin not permitted." }, 403, origin);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid JSON payload." }, 400, origin);
+  }
+
+  // Silent honeypot drop for automated bots
+  if (payload && typeof payload.company === "string" && payload.company.trim() !== "") {
+    return jsonResponse({ ok: true, id: "accepted" }, 200, origin);
+  }
+
+  const name = typeof payload?.name === "string" ? payload.name.trim().slice(0, 120) : "";
+  const email = typeof payload?.email === "string" ? payload.email.trim().slice(0, 254) : "";
+  const topic = typeof payload?.topic === "string" && payload.topic.trim()
+    ? payload.topic.trim().slice(0, 120)
+    : "Studio81 Inquiry";
+  const message = typeof payload?.message === "string" ? payload.message.trim().slice(0, 5000) : "";
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ ok: false, error: "Please enter a valid email address." }, 400, origin);
+  }
+  if (!message || message.length < 8) {
+    return jsonResponse({ ok: false, error: "Please include a short note (at least 8 characters)." }, 400, origin);
+  }
+
+  const apiKey = env && typeof env.RESEND_API_KEY === "string" ? env.RESEND_API_KEY.trim() : "";
+  if (!apiKey) {
+    return jsonResponse(
+      {
+        ok: false,
+        fallback: true,
+        error: "Direct mail API is not configured yet. Use contact@81.studio or Open in mail client below.",
+      },
+      503,
+      origin,
+    );
+  }
+
+  const fromAddr = (env.CONTACT_FROM && env.CONTACT_FROM.trim()) || "Studio81 Contact <contact@81.studio>";
+  const toAddr = (env.CONTACT_TO && env.CONTACT_TO.trim()) || "contact@81.studio";
+
+  const lines = [
+    `Topic: ${topic}`,
+    `From: ${name ? `${name} <${email}>` : email}`,
+    `Origin: ${origin || "81.studio"}`,
+    `Timestamp: ${new Date().toISOString()}`,
+    "",
+    message,
+  ];
+
+  try {
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromAddr,
+        to: [toAddr],
+        reply_to: email,
+        subject: `[Studio81] ${topic}${name ? ` (${name})` : ""}`,
+        text: lines.join("\n"),
+      }),
+    });
+
+    if (!resp.ok) {
+      const detail = await resp.text().catch(() => "");
+      return jsonResponse(
+        {
+          ok: false,
+          fallback: true,
+          error: `Mail provider returned HTTP ${resp.status}. Please use contact@81.studio directly.`,
+          detail: detail.slice(0, 200),
+        },
+        502,
+        origin,
+      );
+    }
+
+    const data = await resp.json().catch(() => ({}));
+    return jsonResponse({ ok: true, id: data.id || "sent" }, 200, origin);
+  } catch {
+    return jsonResponse(
+      {
+        ok: false,
+        fallback: true,
+        error: "Unable to reach the mail provider right now. Please use contact@81.studio directly.",
+      },
+      502,
+      origin,
+    );
+  }
+}
