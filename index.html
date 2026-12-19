@@ -8,7 +8,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Studio81 – Systems, AI Infrastructure &amp; Cryptography Engineering</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 18L12 5L19 18' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cstyle%3E@media(prefers-color-scheme:light)%7B.r1%7Bfill:%2381684a%7D.r2%7Bfill:%23417767%7D.r3%7Bfill:%23955d5b%7D%7D%3C/style%3E%3Cpath class='r1' fill='%238caaba' fill-rule='evenodd' d='M39.79 9.41Q53.26 24.13 59.27 43.15Q61.96 53.7 51.48 56.64Q32 60.95 12.52 56.64Q2.04 53.7 4.73 43.15Q10.74 24.13 24.21 9.41Q32 1.8 39.79 9.41ZM40.04 16.02Q32 7.79 23.96 16.02Q15 26.59 10.33 39.62Q7.22 50.7 18.37 53.56Q32 56.03 45.63 53.56Q56.78 50.7 53.67 39.62Q49 26.59 40.04 16.02Z'/%3E%3Cpath class='r2' fill='%23b8a289' fill-rule='evenodd' d='M33.88 17.38Q44.64 25.41 51.1 37.19Q54.39 44.11 47.54 47.54Q35.2 52.85 21.77 52.55Q14.13 51.94 14.59 44.28Q16.16 30.95 23.13 19.47Q27.48 13.16 33.88 17.38ZM34.7 22.66Q28.49 18.35 24.35 24.67Q20.1 32.3 18.75 40.93Q18.12 48.46 25.67 48.89Q34.4 48.76 42.55 45.61Q49.39 42.39 45.99 35.64Q41.5 28.14 34.7 22.66Z'/%3E%3Cpath class='r3' fill='%23c49c9c' fill-rule='evenodd' d='M29.57 25.74Q36.81 28.08 42.45 33.17Q45.62 36.4 42.45 39.63Q36.81 44.72 29.57 47.06Q25.19 48.2 23.98 43.83Q22.39 36.4 23.98 28.97Q25.19 24.6 29.57 25.74ZM31.13 29.61Q27.48 28.57 26.55 32.25Q25.83 36.4 26.55 40.55Q27.48 44.23 31.13 43.19Q35.09 41.75 38.32 39.04Q41.04 36.4 38.32 33.76Q35.09 31.05 31.13 29.61Z'/%3E%3C/svg%3E">
   <script id="qux-pre-body">
 (function() {
   "use strict";
@@ -316,6 +316,27 @@
     return hslToHex(hsl.h, hsl.s * intensityFactor, hsl.l);
   }
 
+  function normalizeLogoColor(hex, isDark) {
+    if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return hex;
+    const hsl = hexToHsl(hex);
+    if (!hsl) return hex;
+    const targetS = 0.25;
+    const ns = hsl.s < targetS ? Math.min(targetS, Math.max(0.14, hsl.s * 0.75)) : targetS;
+    const targetY = isDark ? 0.38 : 0.15;
+    const lin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const lumOf = l => {
+      const hHex = hslToHex(hsl.h, ns, l);
+      const n = parseInt(hHex.slice(1), 16);
+      return 0.2126 * lin((n >> 16) / 255) + 0.7152 * lin(((n >> 8) & 0xff) / 255) + 0.0722 * lin((n & 0xff) / 255);
+    };
+    let lo = 0.05, hi = 0.96;
+    for (let i = 0; i < 20; i++) {
+      const mid = (lo + hi) / 2;
+      if (lumOf(mid) < targetY) lo = mid; else hi = mid;
+    }
+    return hslToHex(hsl.h, ns, (lo + hi) / 2);
+  }
+
   function scaleGradientColors(rawGradient, intensityFactor) {
     if (intensityFactor >= 1.0 || !rawGradient || typeof rawGradient !== "string") return rawGradient || "";
     return rawGradient
@@ -326,7 +347,7 @@
       });
   }
 
-  function buildTokensForPalette(theme, pal, intensityFactor, effectiveCardRadius, effectiveButtonTreatment) {
+  function buildTokensForPalette(theme, pal, intensityFactor, effectiveCardRadius, effectiveButtonTreatment, isDark) {
     return {
       canvasBg: pal.canvasBg,
       surfaceBg: pal.surfaceBg,
@@ -339,6 +360,9 @@
       accentPrimary: adjustColorIntensity(pal.accentPrimary, intensityFactor),
       accentSecondary: adjustColorIntensity(pal.accentSecondary, intensityFactor),
       accentTertiary: adjustColorIntensity(pal.accentTertiary, intensityFactor),
+      logoC1: normalizeLogoColor(pal.accentPrimary, isDark),
+      logoC2: normalizeLogoColor(pal.accentSecondary, isDark),
+      logoC3: normalizeLogoColor(pal.accentTertiary, isDark),
       buttonBg: adjustColorIntensity(pal.buttonBg || pal.accentPrimary, intensityFactor),
       buttonText: pal.buttonText,
       buttonHoverBg: adjustColorIntensity(pal.buttonHoverBg, intensityFactor),
@@ -384,6 +408,9 @@
     if (tokens.accentPrimary) root.style.setProperty("--accent-primary", tokens.accentPrimary);
     if (tokens.accentSecondary) root.style.setProperty("--accent-secondary", tokens.accentSecondary);
     if (tokens.accentTertiary) root.style.setProperty("--accent-tertiary", tokens.accentTertiary);
+    if (tokens.logoC1) root.style.setProperty("--qux-logo-c1", tokens.logoC1);
+    if (tokens.logoC2) root.style.setProperty("--qux-logo-c2", tokens.logoC2);
+    if (tokens.logoC3) root.style.setProperty("--qux-logo-c3", tokens.logoC3);
     if (tokens.buttonBg) root.style.setProperty("--button-bg", tokens.buttonBg);
     if (tokens.buttonText) root.style.setProperty("--button-text", tokens.buttonText);
     if (tokens.buttonHoverBg) root.style.setProperty("--button-hover-bg", tokens.buttonHoverBg);
@@ -446,7 +473,7 @@
     const effectiveButtonTreatment = theme.baseSkenes ? theme.baseSkenes.buttonTreatment : "tactile-bevel";
     const intensityFactor = intensity / 100.0;
 
-    const tokens = buildTokensForPalette(theme, pal, intensityFactor, effectiveCardRadius, effectiveButtonTreatment);
+    const tokens = buildTokensForPalette(theme, pal, intensityFactor, effectiveCardRadius, effectiveButtonTreatment, isDark);
 
     const bSlug = theme.slug || CANONICAL_SLUGS[presetId] || "puget";
     const qSlug = qualifierId + "@" + bSlug;
@@ -489,7 +516,7 @@
       ? (theme.alignedButton || (theme.baseSkenes && theme.baseSkenes.buttonTreatment) || "tactile-bevel")
       : state.buttonTreatment;
 
-    const tokens = buildTokensForPalette(theme, pal, intensityFactor, effectiveCardRadius, effectiveButtonTreatment);
+    const tokens = buildTokensForPalette(theme, pal, intensityFactor, effectiveCardRadius, effectiveButtonTreatment, state.isDark);
 
     const bSlug = theme.slug || CANONICAL_SLUGS[state.presetId] || "puget";
     const qSlug = qualId + "@" + bSlug;
@@ -630,8 +657,8 @@
     [hidden] { display: none !important; }
     dialog { margin: auto; }
 
-    /* Top 3 Studio81 Color Schemes – Soft architectural surfaces */
-    /* 1. Dark – Puget Twilight */
+    /* Top 3 Curated Studio81 PNW Color Schemes – Soft architectural surfaces */
+    /* 1. Dark – Puget Twilight (Fall) */
     body[data-palette="dark"] {
       color-scheme: dark;
       --bg: #141b24;
@@ -649,6 +676,9 @@
       --amber: #f59e0b;
       --ok: #34d399;
       --err: #f87171;
+      --logo-c1: #8caaba;
+      --logo-c2: #b8a289;
+      --logo-c3: #c49c9c;
       --mesh-0: rgba(148, 163, 184, 0.10);
       --mesh-1: rgba(45, 212, 191, 0.20);
       --mesh-2: rgba(56, 189, 248, 0.36);
@@ -656,7 +686,7 @@
       --mesh-fill: rgba(56, 189, 248, 0.035);
     }
 
-    /* 2. Neutral – Fort Worden Mist */
+    /* 2. Neutral – Fort Worden Mist (Fall) */
     body[data-palette="neutral"] {
       color-scheme: light;
       --bg: #eae7e0;
@@ -674,14 +704,17 @@
       --amber: #9e352b;
       --ok: #15803d;
       --err: #b91c1c;
-      --mesh-0: rgba(40, 46, 44, 0.09);
-      --mesh-1: rgba(140, 96, 46, 0.18);
-      --mesh-2: rgba(15, 118, 110, 0.30);
-      --mesh-cut: rgba(158, 53, 43, 0.35);
-      --mesh-fill: rgba(15, 118, 110, 0.035);
+      --logo-c1: #945e59;
+      --logo-c2: #7d694b;
+      --logo-c3: #5d6f7b;
+      --mesh-0: rgba(40, 46, 44, 0.13);
+      --mesh-1: rgba(140, 96, 46, 0.24);
+      --mesh-2: rgba(15, 118, 110, 0.38);
+      --mesh-cut: rgba(158, 53, 43, 0.42);
+      --mesh-fill: rgba(15, 118, 110, 0.045);
     }
 
-    /* 3. Light – Redmond Daylight */
+    /* 3. Light – Olympic Larch Daylight (Fall) */
     body[data-palette="light"] {
       color-scheme: light;
       --bg: #f7f9fc;
@@ -699,11 +732,275 @@
       --amber: #b45309;
       --ok: #15803d;
       --err: #dc2626;
-      --mesh-0: rgba(51, 65, 85, 0.08);
-      --mesh-1: rgba(13, 148, 136, 0.16);
-      --mesh-2: rgba(3, 105, 161, 0.28);
-      --mesh-cut: rgba(180, 83, 9, 0.32);
-      --mesh-fill: rgba(3, 105, 161, 0.03);
+      --logo-c1: #81684a;
+      --logo-c2: #417767;
+      --logo-c3: #955d5b;
+      --mesh-0: rgba(51, 65, 85, 0.18);
+      --mesh-1: rgba(13, 148, 136, 0.32);
+      --mesh-2: rgba(3, 105, 161, 0.48);
+      --mesh-cut: rgba(180, 83, 9, 0.50);
+      --mesh-fill: rgba(3, 105, 161, 0.065);
+    }
+
+    /* R1 Brand Lockup (2.21:1 mark-to-cap-height proportion, medium grotesque wordmark) */
+    .brand-lockup { gap: 0.5625rem; }
+    .brand-mark { width: 30px; height: 30px; flex-shrink: 0; }
+    .brand-wordmark {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 1.1875rem;
+      line-height: 1;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+    @media (min-width: 640px) {
+      .brand-lockup { gap: 0.625rem; }
+      .brand-mark { width: 35px; height: 35px; }
+      .brand-wordmark { font-size: 1.375rem; }
+    }
+
+    /* Single-tree responsive site navigation (inline on desktop, native popover when narrow) */
+    .site-header .header-inner > * {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .site-header.is-measuring * {
+      transition: none !important;
+    }
+    .site-nav {
+      display: flex;
+      align-items: center;
+    }
+    .nav-menu-btn {
+      anchor-name: --nav-menu-btn;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.625rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-subtle);
+      color: var(--fg);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .site-nav-menu {
+      position: fixed;
+      inset: auto;
+      inset-block-start: 4.5rem;
+      inset-block-start: anchor(--nav-menu-btn bottom);
+      inset-inline-end: 1.25rem;
+      inline-size: min(76dvw, 15rem);
+      max-inline-size: calc(100dvw - 2rem);
+      block-size: fit-content;
+      max-block-size: calc(100dvh - 6rem);
+      margin: 0.5rem 0 0 0;
+      padding: 0.375rem;
+      list-style: none;
+      overflow: auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--line-strong);
+      background-color: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 18px 36px -8px rgba(0, 0, 0, 0.28);
+    }
+    @supports not selector(:popover-open) {
+      .site-nav-menu[popover]:not(.is-open) { display: none; }
+    }
+    .site-nav-menu li { margin: 0; padding: 0; }
+    .site-nav-link {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      color: var(--fg-sec);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .site-nav-link:hover {
+      color: var(--fg);
+      background-color: var(--bg-subtle);
+    }
+    .site-header.is-wide .nav-menu-btn {
+      display: none;
+    }
+    .site-header.is-wide .site-nav-menu {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      inline-size: auto;
+      max-inline-size: none;
+      block-size: auto;
+      max-block-size: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .site-header.is-wide .site-nav-menu::backdrop { display: none; }
+    .site-header.is-wide .site-nav-link {
+      display: inline;
+      width: auto;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .site-header.is-wide .site-nav-link:hover {
+      background: transparent;
+    }
+
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Responsive ProtoArc x Qune Bridge Flow Schematic */
+    .bridge-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+    @media (min-width: 1024px) {
+      .bridge-flow {
+        grid-template-columns: minmax(0, 1.02fr) 34px minmax(0, 0.90fr) 34px minmax(0, 1.18fr);
+        gap: 0;
+      }
+    }
+    .bridge-card {
+      border-radius: 0.5rem;
+      border: 1px solid var(--line);
+      background-color: var(--bg-subtle);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .bridge-card.is-gate { border-color: var(--line-strong); }
+    .bridge-card.is-refused { border-color: var(--err); }
+    .bridge-card-title {
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .bridge-card-sub {
+      font-size: 0.75rem;
+      line-height: 1.15rem;
+      color: var(--fg-sec);
+      margin-top: 0.125rem;
+    }
+    .bridge-card-sub.is-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--fg-muted);
+    }
+    .bridge-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .bridge-field {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.75rem;
+      line-height: 1.15rem;
+      color: var(--fg);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .bridge-field.is-hot { border-color: var(--accent); }
+    .bridge-field.is-cold { color: var(--fg-muted); }
+    .bridge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .bridge-dot.is-hot { background-color: var(--accent); }
+    .bridge-dot.is-stub { background-color: var(--amber); }
+    .bridge-dot.is-cold { border: 1.5px solid var(--fg-muted); }
+    .bridge-bar-track {
+      height: 8px;
+      width: 100%;
+      border-radius: 9999px;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      overflow: hidden;
+    }
+    .bridge-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .bridge-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.75rem;
+      line-height: 1.2rem;
+      color: var(--fg-sec);
+    }
+    .bridge-kv {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+    }
+    .bridge-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.75rem;
+      line-height: 1.2rem;
+    }
+    .bridge-row {
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+      gap: 0.25rem 0.625rem;
+      align-items: baseline;
+      color: var(--fg-sec);
+    }
+    .bridge-row.is-primary-ok { color: var(--ok); }
+    .bridge-row.is-primary-err { color: var(--err); }
+    .bridge-row-k {
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+    .bridge-row.is-primary-ok .bridge-row-k { color: var(--ok); }
+    .bridge-row.is-primary-err .bridge-row-k { color: var(--err); }
+    .bridge-row-v {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .bridge-conn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 22px;
+    }
+    .bridge-conn-h { display: none; }
+    .bridge-conn-v { display: block; }
+    @media (min-width: 1024px) {
+      .bridge-conn { min-height: auto; }
+      .bridge-conn-h { display: block; }
+      .bridge-conn-v { display: none; }
     }
 
     .hairline-b { border-bottom: 1px solid var(--line); }
@@ -840,7 +1137,9 @@
     .gap-5 { gap: 1.25rem; }
     .gap-6 { gap: 1.5rem; }
     .gap-8 { gap: 2rem; }
+    .gap-x-4 { column-gap: 1rem; }
     .gap-x-10 { column-gap: 2.5rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
     .gap-y-10 { row-gap: 2.5rem; }
     .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
     .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
@@ -949,9 +1248,12 @@
 
     @media (min-width: 640px) {
       .sm\:hidden { display: none; }
+      .sm\:block { display: block; }
       .sm\:inline-flex { display: inline-flex; }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:flex-row { flex-direction: row; }
       .sm\:items-center { align-items: center; }
+      .sm\:gap-4 { gap: 1rem; }
       .sm\:gap-7 { gap: 1.75rem; }
       .sm\:w-56 { width: 14rem; }
       .sm\:p-10 { padding: 2.5rem; }
@@ -1002,21 +1304,30 @@
   <!--email_off-->
 
   <!-- ==================== HEADER ==================== -->
-  <header class="sticky top-0 z-40 hairline-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg) 88%, transparent);">
-    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 text-[var(--fg)] no-underline shrink-0">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M5 18L12 5L19 18" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8.5 18L12 11.5L15.5 18" stroke="var(--fg-muted)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <header id="site-header" class="site-header sticky top-0 z-40 hairline-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg) 88%, transparent);">
+    <div id="site-header-inner" class="header-inner max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="brand-lockup flex items-center text-[var(--fg)] no-underline shrink-0">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M39.66 9.88Q52.89 24.34 58.8 43.03Q61.44 53.4 51.14 56.29Q32 60.52 12.86 56.29Q2.56 53.4 5.2 43.03Q11.11 24.34 24.34 9.88Q32 2.4 39.66 9.88ZM40.2 15.62Q32 7.23 23.8 15.62Q14.67 26.39 9.9 39.69Q6.74 50.98 18.11 53.89Q32 56.41 45.89 53.89Q57.26 50.98 54.1 39.69Q49.33 26.39 40.2 15.62Z" fill="var(--qux-logo-c1, var(--logo-c1))" fill-rule="evenodd"/>
+          <path d="M33.87 17.51Q44.55 25.49 50.96 37.18Q54.23 44.05 47.42 47.46Q35.17 52.73 21.84 52.43Q14.26 51.82 14.71 44.23Q16.27 30.98 23.2 19.59Q27.51 13.32 33.87 17.51ZM34.8 22.14Q28.36 17.67 24.06 24.23Q19.65 32.15 18.25 41.1Q17.6 48.92 25.43 49.36Q34.49 49.22 42.95 45.96Q50.04 42.61 46.51 35.61Q41.86 27.83 34.8 22.14Z" fill="var(--qux-logo-c2, var(--logo-c2))" fill-rule="evenodd"/>
+          <path d="M29.58 25.79Q36.78 28.11 42.4 33.18Q45.56 36.4 42.4 39.62Q36.78 44.69 29.58 47.01Q25.22 48.14 24.02 43.8Q22.43 36.4 24.02 29Q25.22 24.66 29.58 25.79ZM31.08 29.18Q27.2 28.08 26.21 31.99Q25.44 36.4 26.21 40.81Q27.2 44.72 31.08 43.62Q35.28 42.08 38.72 39.21Q41.61 36.4 38.72 33.59Q35.28 30.72 31.08 29.18Z" fill="var(--qux-logo-c3, var(--logo-c3))" fill-rule="evenodd"/>
         </svg>
-        <span class="font-semibold tracking-tight text-base">Studio81</span>
+        <span class="brand-wordmark">Studio81</span>
       </a>
 
-      <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-7 overflow-x-auto whitespace-nowrap text-sm text-[var(--fg-sec)]">
-        <button type="button" data-nav="sec-what-we-do" class="hover:text-[var(--fg)] transition-colors cursor-pointer bg-transparent border-0 p-0">Capabilities</button>
-        <button type="button" data-nav="sec-work" class="hover:text-[var(--fg)] transition-colors cursor-pointer bg-transparent border-0 p-0">Case studies</button>
-        <button type="button" data-nav="sec-bridge" class="hover:text-[var(--fg)] transition-colors cursor-pointer bg-transparent border-0 p-0">Bridge demo</button>
-        <button type="button" data-nav="sec-journal" class="hover:text-[var(--fg)] transition-colors cursor-pointer bg-transparent border-0 p-0">Journal</button>
+      <nav aria-label="Primary" class="site-nav">
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" popovertarget="site-nav-menu" popovertargetaction="toggle" aria-controls="site-nav-menu">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 4.25H13.5M2.5 8H13.5M2.5 11.75H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-nav-menu" class="site-nav-menu" popover="auto">
+          <li><button type="button" data-nav="sec-what-we-do" class="site-nav-link">Capabilities</button></li>
+          <li><button type="button" data-nav="sec-work" class="site-nav-link">Case studies</button></li>
+          <li><button type="button" data-nav="sec-bridge" class="site-nav-link">Bridge demo</button></li>
+          <li><button type="button" data-nav="sec-journal" class="site-nav-link">Journal</button></li>
+        </ul>
       </nav>
 
       <div class="flex items-center gap-3 shrink-0">
@@ -1131,7 +1442,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
-            <nav id="carousel-markers" aria-label="Choose a case study" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap"></nav>
+            <nav id="carousel-markers" aria-label="Choose a case study" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap no-scrollbar"></nav>
 
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" class="carousel-ctrl-btn" data-direction="previous" aria-label="Previous case study">
@@ -1153,30 +1464,30 @@
           <!-- SLIDE 1 OF 6: ProtoArc -->
           <article role="group" aria-roledescription="slide" aria-label="1 of 6: ProtoArc" data-marker-name="ProtoArc" class="carousel-slide rounded-xl hairline p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--surface);">
             <div class="lg:col-span-6 space-y-4">
-              <div class="flex items-center justify-between text-xs font-mono text-[var(--fg-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>01 &#x2f; 06 · Open-source library</span>
                 
-                <span>Rust · Apache-2.0</span>
+                <span class="whitespace-nowrap shrink-0">Rust · Apache-2.0</span>
                 
               </div>
               <h3 class="text-2xl font-semibold tracking-tight text-[var(--fg)]">ProtoArc</h3>
               <p class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
                 Standard Protocol Buffer codecs copy and re-hash whole messages on small edits. ProtoArc represents messages as immutable, reference-counted field trees with digest-preserving cold storage dehydration, a compact 16-way radix map, and #![no_std] projected views for zkVM guests.
               </p>
-              <div class="pt-3 hairline-t grid grid-cols-3 gap-4 font-mono">
+              <div class="pt-3 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 font-mono">
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">~1 µs</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">~1 µs</div>
                   <div class="text-xs text-[var(--fg-muted)]">Nested COW fork</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">2.1 &#x2f; 256 KB</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">2.1 &#x2f; 256 KB</div>
                   <div class="text-xs text-[var(--fg-muted)]">1% cold read</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">no_std</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">no_std</div>
                   <div class="text-xs text-[var(--fg-muted)]">zkVM guest views</div>
                 </div>
                 
@@ -1186,21 +1497,22 @@
             <div class="lg:col-span-6 rounded-lg hairline p-5 space-y-4" style="background-color: var(--bg-subtle);">
               
               <svg viewBox="0 0 380 112" class="w-full h-auto block" role="img" aria-label="ProtoArc copy-on-write fork sharing cold subtrees while mutating one hot path.">
-                <line x1="18" y1="56" x2="104" y2="56" stroke="var(--line-strong)" stroke-width="1.5"/>
-                <path d="M 104 56 C 140 56, 152 24, 192 24 L 358 24" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
-                <path d="M 104 56 C 140 56, 152 88, 192 88 L 358 88" fill="none" stroke="var(--line-strong)" stroke-width="1.4" stroke-dasharray="4 3"/>
-                <circle cx="104" cy="56" r="4" fill="var(--accent)"/>
-                <circle cx="192" cy="24" r="4" fill="var(--accent)"/>
-                <circle cx="192" cy="88" r="4" fill="var(--surface)" stroke="var(--fg-muted)" stroke-width="1.5"/>
-                <text x="204" y="28" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Updated field path (Arc COW)</text>
-                <text x="204" y="46" fill="var(--fg-muted)" font-size="12" font-family="ui-monospace, monospace">Unchanged views keep digest</text>
-                <text x="204" y="92" fill="var(--fg-muted)" font-size="12" font-family="ui-monospace, monospace">Cold dehydrated blocks (0 B I/O)</text>
+                <line x1="14" y1="56" x2="68" y2="56" stroke="var(--line-strong)" stroke-width="1.5"/>
+                <path d="M 68 56 C 94 56, 102 26, 130 26" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+                <path d="M 68 56 C 94 56, 102 86, 130 86" fill="none" stroke="var(--line-strong)" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <circle cx="14" cy="56" r="3" fill="var(--fg-muted)"/>
+                <circle cx="68" cy="56" r="4" fill="var(--accent)"/>
+                <circle cx="130" cy="26" r="4" fill="var(--accent)"/>
+                <circle cx="130" cy="86" r="4" fill="var(--surface)" stroke="var(--fg-muted)" stroke-width="1.5"/>
+                <text x="144" y="30" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, monospace">Updated field path (Arc COW)</text>
+                <text x="144" y="48" fill="var(--fg-muted)" font-size="11.5" font-family="ui-monospace, monospace">Unchanged views keep digest</text>
+                <text x="144" y="90" fill="var(--fg-muted)" font-size="11.5" font-family="ui-monospace, monospace">Cold dehydrated blocks (0 B I/O)</text>
               </svg>
               
-              <div class="hairline-t pt-3 flex items-center justify-between gap-4 text-xs font-mono text-[var(--fg-muted)]">
+              <div class="hairline-t pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>Selective path hydration</span>
                 
-                <span>Zero unsafe blocks</span>
+                <span class="whitespace-nowrap shrink-0">Zero unsafe blocks</span>
                 
               </div>
             </div>
@@ -1209,30 +1521,30 @@
           <!-- SLIDE 2 OF 6: Qune -->
           <article role="group" aria-roledescription="slide" aria-label="2 of 6: Qune" data-marker-name="Qune" class="carousel-slide rounded-xl hairline p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--surface);">
             <div class="lg:col-span-6 space-y-4">
-              <div class="flex items-center justify-between text-xs font-mono text-[var(--fg-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>02 &#x2f; 06 · In active development</span>
                 
-                <a href="https:&#x2f;&#x2f;qune.io" target="_blank" rel="noopener" class="text-[var(--accent)] no-underline hover:underline">qune.io ↗</a>
+                <a href="https:&#x2f;&#x2f;qune.io" target="_blank" rel="noopener" class="text-[var(--accent)] no-underline hover:underline whitespace-nowrap shrink-0">qune.io ↗</a>
                 
               </div>
               <h3 class="text-2xl font-semibold tracking-tight text-[var(--fg)]">Qune &amp; Qune Studio</h3>
               <p class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
                 An application runtime and policy layer for controlling what AI agents, teammates, and external collaborators can read or infer across shared datasets. Qune Studio compiles Cedar, CEL, and Substrait rules into scoped Arrow projections while tracking cumulative queries and testing how much context an agent task actually requires.
               </p>
-              <div class="pt-3 hairline-t grid grid-cols-3 gap-4 font-mono">
+              <div class="pt-3 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 font-mono">
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Cedar + CEL</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Cedar + CEL</div>
                   <div class="text-xs text-[var(--fg-muted)]">Policy guards</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Substrait</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Substrait</div>
                   <div class="text-xs text-[var(--fg-muted)]">Field projections</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Arrow</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Arrow</div>
                   <div class="text-xs text-[var(--fg-muted)]">DuckDB &#x2f; DataFusion</div>
                 </div>
                 
@@ -1258,10 +1570,10 @@
                 <text x="190" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="Georgia, serif" font-style="italic">qune</text>
               </svg>
               
-              <div class="hairline-t pt-3 flex items-center justify-between gap-4 text-xs font-mono text-[var(--fg-muted)]">
+              <div class="hairline-t pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>MCP, SQL &amp; API boundaries</span>
                 
-                <span>Cumulative query ledger</span>
+                <span class="whitespace-nowrap shrink-0">Cumulative query ledger</span>
                 
               </div>
             </div>
@@ -1270,30 +1582,30 @@
           <!-- SLIDE 3 OF 6: Thema -->
           <article role="group" aria-roledescription="slide" aria-label="3 of 6: Thema" data-marker-name="Thema" class="carousel-slide rounded-xl hairline p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--surface);">
             <div class="lg:col-span-6 space-y-4">
-              <div class="flex items-center justify-between text-xs font-mono text-[var(--fg-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>03 &#x2f; 06 · Financial tooling</span>
                 
-                <span>Liquidity, risk &amp; accounting</span>
+                <span class="whitespace-nowrap shrink-0">Liquidity, risk &amp; accounting</span>
                 
               </div>
               <h3 class="text-2xl font-semibold tracking-tight text-[var(--fg)]">Thema</h3>
               <p class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
                 Software for on-chain liquidity management, cross-venue execution, and derivatives risk accounting. Thema models contract deployments, Safe multisig thresholds, and oracle feeds declaratively as inspectable state diffs over a local DuckDB double-entry ledger.
               </p>
-              <div class="pt-3 hairline-t grid grid-cols-3 gap-4 font-mono">
+              <div class="pt-3 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 font-mono">
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">State diffs</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">State diffs</div>
                   <div class="text-xs text-[var(--fg-muted)]">Declarative ops</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Risk curves</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Risk curves</div>
                   <div class="text-xs text-[var(--fg-muted)]">Venue simulation</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">DuckDB</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">DuckDB</div>
                   <div class="text-xs text-[var(--fg-muted)]">Book accounting</div>
                 </div>
                 
@@ -1308,13 +1620,13 @@
                 <path d="M 24 84 Q 124 78, 198 46 T 356 20" fill="none" stroke="var(--teal)" stroke-width="2"/>
                 <path d="M 24 84 Q 146 62, 224 40 T 356 34" fill="none" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="4 3"/>
                 <circle cx="198" cy="46" r="4" fill="var(--teal)"/>
-                <text x="210" y="64" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">LP &amp; house book gate</text>
+                <text x="206" y="64" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, monospace">LP &amp; house book gate</text>
               </svg>
               
-              <div class="hairline-t pt-3 flex items-center justify-between gap-4 text-xs font-mono text-[var(--fg-muted)]">
+              <div class="hairline-t pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>Multi-actor venue simulator</span>
                 
-                <span>Scoped reporting views</span>
+                <span class="whitespace-nowrap shrink-0">Scoped reporting views</span>
                 
               </div>
             </div>
@@ -1323,30 +1635,30 @@
           <!-- SLIDE 4 OF 6: RISC Zero zkVM -->
           <article role="group" aria-roledescription="slide" aria-label="4 of 6: RISC Zero zkVM" data-marker-name="RISC Zero zkVM" class="carousel-slide rounded-xl hairline p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--surface);">
             <div class="lg:col-span-6 space-y-4">
-              <div class="flex items-center justify-between text-xs font-mono text-[var(--fg-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>04 &#x2f; 06 · Prior work</span>
                 
-                <a href="https:&#x2f;&#x2f;www.risczero.com" target="_blank" rel="noopener" class="text-[var(--accent)] no-underline hover:underline">risczero.com ↗</a>
+                <a href="https:&#x2f;&#x2f;www.risczero.com" target="_blank" rel="noopener" class="text-[var(--accent)] no-underline hover:underline whitespace-nowrap shrink-0">risczero.com ↗</a>
                 
               </div>
               <h3 class="text-2xl font-semibold tracking-tight text-[var(--fg)]">RISC Zero zkVM</h3>
               <p class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
                 Prior co-founding and early architecture work on RISC Zero’s RISC-V zero-knowledge virtual machine (rzvm &#x2f; r0vm), allowing standard Rust and C++ programs to produce verifiable STARK execution receipts without writing custom arithmetic circuits.
               </p>
-              <div class="pt-3 hairline-t grid grid-cols-3 gap-4 font-mono">
+              <div class="pt-3 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 font-mono">
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">RISC-V</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">RISC-V</div>
                   <div class="text-xs text-[var(--fg-muted)]">ISA circuit core</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Segmented</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Segmented</div>
                   <div class="text-xs text-[var(--fg-muted)]">STARK continuations</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Apache-2.0</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Apache-2.0</div>
                   <div class="text-xs text-[var(--fg-muted)]">Open-source prover</div>
                 </div>
                 
@@ -1362,16 +1674,16 @@
                 <text x="56" y="82" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Seg 1</text>
                 <path d="M 94 34 L 154 56 M 94 78 L 154 56" stroke="var(--accent)" stroke-width="1.5"/>
                 <rect x="154" y="38" width="88" height="36" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
-                <text x="198" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Recursion</text>
+                <text x="198" y="60" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, monospace">Recursion</text>
                 <line x1="242" y1="56" x2="274" y2="56" stroke="var(--accent)" stroke-width="1.5"/>
                 <rect x="274" y="38" width="88" height="36" rx="4" fill="var(--surface)" stroke="var(--teal)"/>
-                <text x="318" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Receipt</text>
+                <text x="318" y="60" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, monospace">Receipt</text>
               </svg>
               
-              <div class="hairline-t pt-3 flex items-center justify-between gap-4 text-xs font-mono text-[var(--fg-muted)]">
+              <div class="hairline-t pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>Prior co-founding work</span>
                 
-                <a href="https:&#x2f;&#x2f;github.com&#x2f;risc0&#x2f;risc0" target="_blank" rel="noopener" class="text-[var(--fg-sec)] hover:text-[var(--fg)] no-underline">github.com&#x2f;risc0&#x2f;risc0 ↗</a>
+                <a href="https:&#x2f;&#x2f;github.com&#x2f;risc0&#x2f;risc0" target="_blank" rel="noopener" class="text-[var(--fg-sec)] hover:text-[var(--fg)] no-underline whitespace-nowrap shrink-0">github.com&#x2f;risc0&#x2f;risc0 ↗</a>
                 
               </div>
             </div>
@@ -1380,30 +1692,30 @@
           <!-- SLIDE 5 OF 6: PlaidML -->
           <article role="group" aria-roledescription="slide" aria-label="5 of 6: PlaidML" data-marker-name="PlaidML" class="carousel-slide rounded-xl hairline p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--surface);">
             <div class="lg:col-span-6 space-y-4">
-              <div class="flex items-center justify-between text-xs font-mono text-[var(--fg-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>05 &#x2f; 06 · Prior work (Vertex.AI)</span>
                 
-                <a href="https:&#x2f;&#x2f;github.com&#x2f;plaidml&#x2f;plaidml" target="_blank" rel="noopener" class="text-[var(--accent)] no-underline hover:underline">github ↗</a>
+                <a href="https:&#x2f;&#x2f;github.com&#x2f;plaidml&#x2f;plaidml" target="_blank" rel="noopener" class="text-[var(--accent)] no-underline hover:underline whitespace-nowrap shrink-0">github ↗</a>
                 
               </div>
               <h3 class="text-2xl font-semibold tracking-tight text-[var(--fg)]">PlaidML</h3>
               <p class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
                 Prior co-founding work at Vertex.AI (later acquired by Intel). PlaidML was a portable tensor compiler that lowered mathematical tile notation through a polyhedral intermediate representation into OpenCL, Metal, Vulkan, and LLVM kernels across GPUs and custom accelerators.
               </p>
-              <div class="pt-3 hairline-t grid grid-cols-3 gap-4 font-mono">
+              <div class="pt-3 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 font-mono">
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Tile DSL</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Tile DSL</div>
                   <div class="text-xs text-[var(--fg-muted)]">Tensor notation</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Polyhedral</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Polyhedral</div>
                   <div class="text-xs text-[var(--fg-muted)]">Schedule search</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">Multi-target</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">Multi-target</div>
                   <div class="text-xs text-[var(--fg-muted)]">GPU &amp; ASIC codegen</div>
                 </div>
                 
@@ -1413,22 +1725,22 @@
             <div class="lg:col-span-6 rounded-lg hairline p-5 space-y-4" style="background-color: var(--bg-subtle);">
               
               <svg viewBox="0 0 380 112" class="w-full h-auto block" role="img" aria-label="PlaidML polyhedral tensor contraction compiler lowering Tile DSL to hardware kernels.">
-                <rect x="18" y="38" width="94" height="36" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
-                <text x="65" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Tile Math</text>
-                <line x1="112" y1="56" x2="144" y2="56" stroke="var(--accent)" stroke-width="1.5"/>
-                <rect x="144" y="38" width="102" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
-                <text x="195" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Polyhedral</text>
-                <path d="M 246 56 L 270 30 M 246 56 L 270 82" stroke="var(--line-strong)" stroke-width="1.4"/>
-                <rect x="270" y="16" width="98" height="28" rx="4" fill="var(--surface)" stroke="var(--teal)"/>
-                <text x="319" y="34" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">OpenCL/Metal</text>
-                <rect x="270" y="68" width="98" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
-                <text x="319" y="86" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">LLVM / MLIR</text>
+                <rect x="14" y="38" width="92" height="36" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                <text x="60" y="60" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, monospace">Tile Math</text>
+                <line x1="106" y1="56" x2="136" y2="56" stroke="var(--accent)" stroke-width="1.5"/>
+                <rect x="136" y="38" width="102" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
+                <text x="187" y="60" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-family="ui-monospace, monospace">Polyhedral</text>
+                <path d="M 238 56 L 264 30 M 238 56 L 264 82" stroke="var(--line-strong)" stroke-width="1.4"/>
+                <rect x="264" y="16" width="102" height="28" rx="4" fill="var(--surface)" stroke="var(--teal)"/>
+                <text x="315" y="34" text-anchor="middle" fill="var(--fg)" font-size="11" font-family="ui-monospace, monospace">OpenCL/Metal</text>
+                <rect x="264" y="68" width="102" height="28" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
+                <text x="315" y="86" text-anchor="middle" fill="var(--fg)" font-size="11" font-family="ui-monospace, monospace">LLVM / MLIR</text>
               </svg>
               
-              <div class="hairline-t pt-3 flex items-center justify-between gap-4 text-xs font-mono text-[var(--fg-muted)]">
+              <div class="hairline-t pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>Vertex.AI (acquired by Intel)</span>
                 
-                <span>Apache-2.0 compiler</span>
+                <span class="whitespace-nowrap shrink-0">Apache-2.0 compiler</span>
                 
               </div>
             </div>
@@ -1437,30 +1749,30 @@
           <!-- SLIDE 6 OF 6: STARK &amp; HQC -->
           <article role="group" aria-roledescription="slide" aria-label="6 of 6: STARK &amp; HQC" data-marker-name="STARK &amp; HQC" class="carousel-slide rounded-xl hairline p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--surface);">
             <div class="lg:col-span-6 space-y-4">
-              <div class="flex items-center justify-between text-xs font-mono text-[var(--fg-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>06 &#x2f; 06 · Open-source prototype</span>
                 
-                <span>RISC Zero · HQC-128</span>
+                <span class="whitespace-nowrap shrink-0">RISC Zero · HQC-128</span>
                 
               </div>
               <h3 class="text-2xl font-semibold tracking-tight text-[var(--fg)]">STARK Signing Chains &amp; HQC</h3>
               <p class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
                 A compact single-source Rust host and RISC Zero guest exploring post-quantum hash-preimage authorization across public payloads, blinded commitments, and expiring multi-hop delegation chains – paired with PQClean HQC-128 and ChaCha20-Poly1305 encryption.
               </p>
-              <div class="pt-3 hairline-t grid grid-cols-3 gap-4 font-mono">
+              <div class="pt-3 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 font-mono">
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">12.4 ms</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">12.4 ms</div>
                   <div class="text-xs text-[var(--fg-muted)]">STARK verify</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">37.2 ms</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">37.2 ms</div>
                   <div class="text-xs text-[var(--fg-muted)]">2-hop grant chain</div>
                 </div>
                 
-                <div>
-                  <div class="text-base sm:text-lg font-semibold text-[var(--fg)]">2.38 ms</div>
+                <div class="flex items-baseline justify-between gap-3 sm:block">
+                  <div class="text-sm sm:text-lg font-semibold text-[var(--fg)]">2.38 ms</div>
                   <div class="text-xs text-[var(--fg-muted)]">HQC-128 encrypt</div>
                 </div>
                 
@@ -1470,20 +1782,20 @@
             <div class="lg:col-span-6 rounded-lg hairline p-5 space-y-4" style="background-color: var(--bg-subtle);">
               
               <svg viewBox="0 0 380 112" class="w-full h-auto block" role="img" aria-label="Root preimage delegating scoped Grant to Leaf STARK receipt alongside HQC-128 envelope.">
-                <rect x="18" y="38" width="76" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
-                <text x="56" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Root Key</text>
-                <line x1="94" y1="56" x2="132" y2="56" stroke="var(--line-strong)" stroke-width="1.5"/>
-                <rect x="132" y="38" width="96" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
-                <text x="180" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Scoped Grant</text>
-                <line x1="228" y1="56" x2="266" y2="56" stroke="var(--accent)" stroke-width="1.5"/>
-                <rect x="266" y="38" width="96" height="36" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
-                <text x="314" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="ui-monospace, monospace">Leaf STARK</text>
+                <rect x="16" y="38" width="80" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
+                <text x="56" y="60" text-anchor="middle" fill="var(--fg)" font-size="11" font-family="ui-monospace, monospace">Root Key</text>
+                <line x1="96" y1="56" x2="130" y2="56" stroke="var(--line-strong)" stroke-width="1.5"/>
+                <rect x="130" y="38" width="104" height="36" rx="4" fill="var(--surface)" stroke="var(--line-strong)"/>
+                <text x="182" y="60" text-anchor="middle" fill="var(--fg)" font-size="11" font-family="ui-monospace, monospace">Scoped Grant</text>
+                <line x1="234" y1="56" x2="266" y2="56" stroke="var(--accent)" stroke-width="1.5"/>
+                <rect x="266" y="38" width="98" height="36" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                <text x="315" y="60" text-anchor="middle" fill="var(--fg)" font-size="11" font-family="ui-monospace, monospace">Leaf STARK</text>
               </svg>
               
-              <div class="hairline-t pt-3 flex items-center justify-between gap-4 text-xs font-mono text-[var(--fg-muted)]">
+              <div class="hairline-t pt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[var(--fg-muted)]">
                 <span>Public &amp; blinded commit-v1</span>
                 
-                <span>No elliptic-curve or lattice assumptions</span>
+                <span class="whitespace-nowrap shrink-0">No elliptic-curve or lattice assumptions</span>
                 
               </div>
             </div>
@@ -1542,9 +1854,9 @@
             </div>
           </div>
 
-          <!-- Precision Schematic Canvas -->
-          <div class="px-3 sm:px-5 py-4">
-            <canvas id="studio-arch-canvas" width="960" height="292" class="w-full h-auto block" role="img" aria-label="ProtoArc and Qune Bridge architecture flow populated with public benchmark datasets and disclosure guards."></canvas>
+          <!-- Responsive Precision Schematic Flow -->
+          <div class="p-4 sm:p-5">
+            <div id="studio-arch-flow" class="bridge-flow" role="region" aria-label="ProtoArc and Qune Bridge architecture flow populated with public benchmark datasets and disclosure guards."></div>
           </div>
 
           <!-- Query Stepper -->
@@ -1683,9 +1995,9 @@
 
   // 1. Palette Controller synced with Qune 0.5 qn.ux Themes
   const PALETTE_PRESET_MAP = {
-    dark: { presetId: "puget-twilight", isDark: true },
-    neutral: { presetId: "fort-worden-mist", isDark: false },
-    light: { presetId: "redmond-town-square", isDark: false }
+    dark: { presetId: "puget-twilight", qualifierId: "fall", isDark: true },
+    neutral: { presetId: "fort-worden-mist", qualifierId: "fall", isDark: false },
+    light: { presetId: "olympic-larch", qualifierId: "fall", isDark: false }
   };
   let pinnedPalette = false;
   function setPalette(pal, manual = false) {
@@ -1703,12 +2015,12 @@
       const themeObj = window.THEMES && window.THEMES[spec.presetId];
       window.applyPalette({
         presetId: spec.presetId,
-        qualifierId: (themeObj && themeObj.defaultQualifierId) || undefined,
+        qualifierId: spec.qualifierId || (themeObj && themeObj.defaultQualifierId) || undefined,
         isDark: spec.isDark,
         intensity: window.DEFAULT_INTENSITY || 50
       });
     }
-    if (typeof drawArch === "function") drawArch();
+    if (typeof renderBridgeFlow === "function") renderBridgeFlow();
     if (typeof drawMeshBg === "function") drawMeshBg(lastMeshTime);
   }
   function syncHostTheme() {
@@ -1728,9 +2040,66 @@
   });
   window.addEventListener("themechange", syncHostTheme);
 
-  // 2. Smooth navigation
+  // 2. Responsive Single-Tree Header Navigation + Smooth Scroll
+  const siteHeader = document.getElementById("site-header");
+  const headerInner = document.getElementById("site-header-inner");
+  const navMenu = document.getElementById("site-nav-menu");
+  const navMenuBtn = document.getElementById("nav-menu-btn");
+  const supportsPopover = typeof HTMLElement !== "undefined" && Object.hasOwn(HTMLElement.prototype, "popover");
+  let lastHeaderWidth = 0;
+
+  if (!supportsPopover && navMenuBtn && navMenu) {
+    navMenuBtn.addEventListener("click", () => {
+      navMenu.classList.toggle("is-open");
+    });
+  }
+
+  function closeNavMenu() {
+    if (!navMenu) return;
+    if (supportsPopover && navMenu.hasAttribute("popover")) {
+      try { if (navMenu.matches(":popover-open")) navMenu.hidePopover(); } catch (e) {}
+    } else {
+      navMenu.classList.remove("is-open");
+    }
+  }
+
+  function syncHeaderLayout(force = false) {
+    if (!siteHeader || !headerInner || !navMenu) return;
+    const width = headerInner.clientWidth;
+    const isCurrentlyWide = siteHeader.classList.contains("is-wide");
+    if (!force && !isCurrentlyWide && width <= lastHeaderWidth) return;
+    lastHeaderWidth = width;
+
+    const wasOpen = supportsPopover && navMenu.hasAttribute("popover") && (() => {
+      try { return navMenu.matches(":popover-open"); } catch (e) { return false; }
+    })();
+
+    siteHeader.classList.add("is-measuring");
+    navMenu.removeAttribute("popover");
+    siteHeader.classList.add("is-wide");
+    const fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
+
+    if (fits) {
+      navMenu.classList.remove("is-open");
+    } else {
+      siteHeader.classList.remove("is-wide");
+      navMenu.setAttribute("popover", "auto");
+      if (wasOpen) {
+        try { navMenu.showPopover(); } catch (e) {}
+      }
+    }
+    requestAnimationFrame(() => siteHeader.classList.remove("is-measuring"));
+  }
+
+  if (typeof ResizeObserver !== "undefined" && siteHeader) {
+    const headerRO = new ResizeObserver(() => syncHeaderLayout(false));
+    headerRO.observe(siteHeader);
+  }
+  syncHeaderLayout(true);
+
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      closeNavMenu();
       const el = document.getElementById(btn.dataset.nav);
       if (el) el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     });
@@ -2072,8 +2441,7 @@
   }
 
   // 6. PUBLIC-DATASET BENCHMARK REPLAYS: PROTOARC x QUNE BRIDGE
-  const canvas = document.getElementById("studio-arch-canvas");
-  const ctx = canvas.getContext("2d");
+  const flowHost = document.getElementById("studio-arch-flow");
   const statusText = document.getElementById("sim-status-text");
   const leadTitle = document.getElementById("case-lead-title");
   const leadSummary = document.getElementById("case-lead-summary");
@@ -2084,115 +2452,163 @@
 
   let sim = { key: "fhir", qIdx: 0 };
 
-  function drawArrow(x, y, col) {
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x - 6, y - 3.5);
-    ctx.lineTo(x - 6, y + 3.5);
-    ctx.closePath();
-    ctx.fill();
+  function makeSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
   }
 
-  function drawArch() {
-    const st = getComputedStyle(document.body);
-    const col = (k) => st.getPropertyValue(k).trim();
-    const bg = col("--bg-subtle"), surf = col("--surface"), line = col("--line"), lineS = col("--line-strong");
-    const fg = col("--fg"), sec = col("--fg-sec"), mut = col("--fg-muted");
-    const acc = col("--accent"), teal = col("--teal"), amb = col("--amber"), ok = col("--ok"), err = col("--err");
+  function buildConnector(colorVar, dashed, withArrow) {
+    const wrap = document.createElement("div");
+    wrap.className = "bridge-conn";
+    wrap.setAttribute("aria-hidden", "true");
 
+    const svgH = makeSvgEl("svg", { width: 34, height: 24, viewBox: "0 0 34 24", fill: "none", class: "bridge-conn-h" });
+    const lineH = makeSvgEl("line", { x1: 2, y1: 12, x2: withArrow ? 26 : 32, y2: 12, stroke: `var(${colorVar})`, "stroke-width": 1.5 });
+    if (dashed) lineH.setAttribute("stroke-dasharray", "4 3");
+    svgH.appendChild(lineH);
+    if (withArrow) {
+      svgH.appendChild(makeSvgEl("path", { d: "M24 8.2L31 12L24 15.8Z", fill: `var(${colorVar})` }));
+    }
+
+    const svgV = makeSvgEl("svg", { width: 24, height: 22, viewBox: "0 0 24 22", fill: "none", class: "bridge-conn-v" });
+    const lineV = makeSvgEl("line", { x1: 12, y1: 1, x2: 12, y2: withArrow ? 15 : 20, stroke: `var(${colorVar})`, "stroke-width": 1.5 });
+    if (dashed) lineV.setAttribute("stroke-dasharray", "4 3");
+    svgV.appendChild(lineV);
+    if (withArrow) {
+      svgV.appendChild(makeSvgEl("path", { d: "M8.2 13L12 20L15.8 13Z", fill: `var(${colorVar})` }));
+    }
+
+    wrap.appendChild(svgH);
+    wrap.appendChild(svgV);
+    return wrap;
+  }
+
+  function renderBridgeFlow() {
+    if (!flowHost) return;
     const sc = SCENARIOS[sim.key];
     if (!sc) return;
     const q = sc.queries[sim.qIdx];
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flowHost.replaceChildren();
 
     // Column 1: ProtoArc Tree
-    ctx.beginPath(); ctx.roundRect(12, 16, 292, 260, 8);
-    ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.stroke();
+    const c1 = document.createElement("div");
+    c1.className = "bridge-card";
+    const c1Head = document.createElement("div");
+    const c1Title = document.createElement("div");
+    c1Title.className = "bridge-card-title";
+    c1Title.textContent = sc.sourceTitle;
+    const c1Sub = document.createElement("div");
+    c1Sub.className = "bridge-card-sub is-mono";
+    c1Sub.textContent = sc.sourceSub;
+    c1Head.append(c1Title, c1Sub);
 
-    ctx.fillStyle = fg; ctx.font = "600 13px system-ui, -apple-system, sans-serif";
-    ctx.fillText(sc.sourceTitle, 28, 42);
-    ctx.fillStyle = mut; ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(sc.sourceSub, 28, 60);
-
-    sc.fields.forEach((f, i) => {
-      const y = 80 + i * 44;
-      ctx.beginPath(); ctx.roundRect(28, y, 260, 34, 5);
-      ctx.fillStyle = surf; ctx.fill();
-      ctx.strokeStyle = f.kind === "hot" ? acc : line;
-      ctx.lineWidth = 1; ctx.stroke();
-
-      ctx.beginPath(); ctx.arc(43, y + 17, 3.8, 0, Math.PI * 2);
-      if (f.kind === "hot") { ctx.fillStyle = acc; ctx.fill(); }
-      else if (f.kind === "stub") { ctx.fillStyle = amb; ctx.fill(); }
-      else { ctx.strokeStyle = mut; ctx.lineWidth = 1.2; ctx.stroke(); }
-
-      ctx.fillStyle = f.kind === "cold" ? mut : fg;
-      ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.fillText(f.name, 55, y + 21);
+    const fieldsWrap = document.createElement("div");
+    fieldsWrap.className = "bridge-fields";
+    sc.fields.forEach((f) => {
+      const row = document.createElement("div");
+      row.className = `bridge-field is-${f.kind}`;
+      const dot = document.createElement("span");
+      dot.className = `bridge-dot is-${f.kind}`;
+      const lbl = document.createElement("span");
+      lbl.textContent = f.name;
+      row.append(dot, lbl);
+      fieldsWrap.appendChild(row);
     });
+    c1.append(c1Head, fieldsWrap);
 
     // Column 2: Qune Bridge Gate
-    ctx.beginPath(); ctx.roundRect(354, 16, 252, 260, 8);
-    ctx.fillStyle = bg; ctx.fill();
-    ctx.strokeStyle = q.refused ? err : lineS; ctx.lineWidth = 1.2; ctx.stroke();
+    const c2 = document.createElement("div");
+    c2.className = `bridge-card is-gate${q.refused ? " is-refused" : ""}`;
+    const c2Head = document.createElement("div");
+    const c2Title = document.createElement("div");
+    c2Title.className = "bridge-card-title";
+    c2Title.textContent = sc.gateTitle;
+    const c2Sub = document.createElement("div");
+    c2Sub.className = "bridge-card-sub";
+    c2Sub.textContent = sc.gateSub;
+    c2Head.append(c2Title, c2Sub);
 
-    ctx.fillStyle = fg; ctx.font = "600 13px system-ui, -apple-system, sans-serif";
-    ctx.fillText(sc.gateTitle, 372, 42);
-    ctx.fillStyle = sec; ctx.font = "12px system-ui, -apple-system, sans-serif";
-    ctx.fillText(sc.gateSub, 372, 62);
+    const ledgerBox = document.createElement("div");
+    ledgerBox.className = "space-y-2";
+    const ledgerLbl = document.createElement("div");
+    ledgerLbl.className = "text-xs font-mono text-[var(--fg-muted)]";
+    ledgerLbl.textContent = q.ledger;
+    const barTrack = document.createElement("div");
+    barTrack.className = "bridge-bar-track";
+    const barFill = document.createElement("div");
+    barFill.className = "bridge-bar-fill";
+    barFill.style.width = `${Math.max(6, Math.round(q.pct * 100))}%`;
+    barFill.style.backgroundColor = q.refused ? "var(--err)" : "var(--accent)";
+    barTrack.appendChild(barFill);
+    ledgerBox.append(ledgerLbl, barTrack);
 
-    ctx.fillStyle = mut; ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(q.ledger, 372, 104);
+    const meta = document.createElement("div");
+    meta.className = "bridge-meta pt-1";
+    [
+      ["Policy compiler", "Cedar + CEL"],
+      ["Projection plan", "Substrait"]
+    ].forEach(([k, v]) => {
+      const kv = document.createElement("div");
+      kv.className = "bridge-kv";
+      const ks = document.createElement("span");
+      ks.className = "text-[var(--fg-muted)]";
+      ks.textContent = k;
+      const vs = document.createElement("span");
+      vs.textContent = v;
+      kv.append(ks, vs);
+      meta.appendChild(kv);
+    });
 
-    ctx.beginPath(); ctx.roundRect(372, 114, 216, 8, 4);
-    ctx.fillStyle = surf; ctx.fill(); ctx.strokeStyle = line; ctx.stroke();
-
-    ctx.beginPath(); ctx.roundRect(372, 114, Math.max(10, 216 * q.pct), 8, 4);
-    ctx.fillStyle = q.refused ? err : acc; ctx.fill();
-
-    ctx.fillStyle = sec; ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText("Policy compiler:   Cedar + CEL", 372, 158);
-    ctx.fillText("Projection plan:   Substrait", 372, 180);
-    ctx.fillStyle = q.refused ? err : ok;
-    ctx.fillText(q.refused ? "Verdict: Refused" : "Verdict: Permitted", 372, 214);
+    const verdict = document.createElement("div");
+    verdict.className = "text-xs font-mono font-medium pt-2 hairline-t";
+    verdict.style.color = q.refused ? "var(--err)" : "var(--ok)";
+    verdict.textContent = q.refused ? "Verdict: Refused" : "Verdict: Permitted";
+    c2.append(c2Head, ledgerBox, meta, verdict);
 
     // Column 3: Concrete Output / Refusal
-    ctx.beginPath(); ctx.roundRect(656, 16, 292, 260, 8);
-    ctx.fillStyle = bg; ctx.fill();
-    ctx.strokeStyle = q.refused ? err : line; ctx.lineWidth = 1; ctx.stroke();
+    const c3 = document.createElement("div");
+    c3.className = `bridge-card${q.refused ? " is-refused" : ""}`;
+    const c3Head = document.createElement("div");
+    const c3Title = document.createElement("div");
+    c3Title.className = "bridge-card-title";
+    c3Title.textContent = q.outTitle;
+    const c3Sub = document.createElement("div");
+    c3Sub.className = "bridge-card-sub";
+    c3Sub.textContent = q.outSub;
+    c3Head.append(c3Title, c3Sub);
 
-    ctx.fillStyle = fg; ctx.font = "600 13px system-ui, -apple-system, sans-serif";
-    ctx.fillText(q.outTitle, 672, 42);
-    ctx.fillStyle = sec; ctx.font = "12px system-ui, -apple-system, sans-serif";
-    ctx.fillText(q.outSub, 672, 62);
-
-    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const rowsWrap = document.createElement("div");
+    rowsWrap.className = "bridge-rows";
     q.rows.forEach((ln, idx) => {
-      ctx.fillStyle = idx === 0 ? (q.refused ? err : ok) : sec;
-      ctx.fillText(ln, 672, 108 + idx * 28);
+      const rEl = document.createElement("div");
+      rEl.className = "bridge-row" + (idx === 0 ? (q.refused ? " is-primary-err" : " is-primary-ok") : "");
+      const sepIdx = ln.indexOf(":");
+      if (sepIdx > 0) {
+        const kEl = document.createElement("span");
+        kEl.className = "bridge-row-k";
+        kEl.textContent = ln.slice(0, sepIdx + 1);
+        const vEl = document.createElement("span");
+        vEl.className = "bridge-row-v";
+        vEl.textContent = ln.slice(sepIdx + 1).trim();
+        rEl.append(kEl, vEl);
+      } else {
+        const vEl = document.createElement("span");
+        vEl.className = "bridge-row-v";
+        vEl.textContent = ln;
+        rEl.appendChild(vEl);
+      }
+      rowsWrap.appendChild(rEl);
     });
+    c3.append(c3Head, rowsWrap);
 
-    // Calm static connectors
-    [0, 1].forEach((i) => {
-      const y0 = 97 + i * 44;
-      const y1 = 132 + i * 24;
-      ctx.beginPath();
-      ctx.moveTo(288, y0);
-      ctx.bezierCurveTo(320, y0, 320, y1, 352, y1);
-      ctx.strokeStyle = acc; ctx.lineWidth = 1.3; ctx.stroke();
-      drawArrow(354, y1, acc);
-    });
-
-    ctx.beginPath();
-    ctx.moveTo(606, 144);
-    ctx.lineTo(652, 144);
-    ctx.strokeStyle = q.refused ? err : teal;
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash(q.refused ? [4, 3] : []);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (!q.refused) drawArrow(656, 144, teal);
+    flowHost.append(
+      c1,
+      buildConnector("--accent", false, true),
+      c2,
+      buildConnector(q.refused ? "--err" : "--teal", q.refused, !q.refused),
+      c3
+    );
   }
 
   function syncSim() {
@@ -2205,7 +2621,7 @@
     leadPrecedent.textContent = sc.leadPrecedent;
     statusText.textContent = q.status;
     statusText.style.color = q.refused ? "var(--err)" : "var(--fg-sec)";
-    drawArch();
+    renderBridgeFlow();
   }
 
   document.querySelectorAll(".scenario-btn").forEach((btn) => {
