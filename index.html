@@ -6,7 +6,7 @@
   <meta name="description" content="Studio81 is a software engineering consultancy. We work alongside technical teams to design and build data boundaries for AI agents, storage and compiler internals, and applied cryptographic systems.">
   <meta name="color-scheme" content="dark light">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'self'">
   <title>Studio81 – Systems, AI Infrastructure &amp; Cryptography Engineering</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cstyle%3E@media(prefers-color-scheme:light)%7B.r1%7Bfill:%2381684a%7D.r2%7Bfill:%23417767%7D.r3%7Bfill:%23955d5b%7D%7D%3C/style%3E%3Cpath class='r1' fill='%238caaba' fill-rule='evenodd' d='M39.79 9.41Q53.26 24.13 59.27 43.15Q61.96 53.7 51.48 56.64Q32 60.95 12.52 56.64Q2.04 53.7 4.73 43.15Q10.74 24.13 24.21 9.41Q32 1.8 39.79 9.41ZM40.04 16.02Q32 7.79 23.96 16.02Q15 26.59 10.33 39.62Q7.22 50.7 18.37 53.56Q32 56.03 45.63 53.56Q56.78 50.7 53.67 39.62Q49 26.59 40.04 16.02Z'/%3E%3Cpath class='r2' fill='%23b8a289' fill-rule='evenodd' d='M33.88 17.38Q44.64 25.41 51.1 37.19Q54.39 44.11 47.54 47.54Q35.2 52.85 21.77 52.55Q14.13 51.94 14.59 44.28Q16.16 30.95 23.13 19.47Q27.48 13.16 33.88 17.38ZM34.7 22.66Q28.49 18.35 24.35 24.67Q20.1 32.3 18.75 40.93Q18.12 48.46 25.67 48.89Q34.4 48.76 42.55 45.61Q49.39 42.39 45.99 35.64Q41.5 28.14 34.7 22.66Z'/%3E%3Cpath class='r3' fill='%23c49c9c' fill-rule='evenodd' d='M29.57 25.74Q36.81 28.08 42.45 33.17Q45.62 36.4 42.45 39.63Q36.81 44.72 29.57 47.06Q25.19 48.2 23.98 43.83Q22.39 36.4 23.98 28.97Q25.19 24.6 29.57 25.74ZM31.13 29.61Q27.48 28.57 26.55 32.25Q25.83 36.4 26.55 40.55Q27.48 44.23 31.13 43.19Q35.09 41.75 38.32 39.04Q41.04 36.4 38.32 33.76Q35.09 31.05 31.13 29.61Z'/%3E%3C/svg%3E">
   <script id="qux-pre-body">
@@ -1250,6 +1250,7 @@
       .sm\:hidden { display: none; }
       .sm\:block { display: block; }
       .sm\:inline-flex { display: inline-flex; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:flex-row { flex-direction: row; }
       .sm\:items-center { align-items: center; }
@@ -1337,9 +1338,9 @@
           <button type="button" data-pal="light" class="pal-btn px-2 py-1 rounded text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">Light</button>
         </div>
 
-        <button type="button" id="header-contact-btn" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">
+        <a href="#sec-contact" id="header-contact-btn" data-nav="sec-contact" data-focus="contact-email" class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer no-underline" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">
           Get in touch
-        </button>
+        </a>
       </div>
     </div>
   </header>
@@ -1370,9 +1371,9 @@
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" id="hero-contact-btn" class="px-4 py-2.5 rounded-md text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">
+            <a href="#sec-contact" id="hero-contact-btn" data-nav="sec-contact" data-focus="contact-email" class="px-4 py-2.5 rounded-md text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer no-underline" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">
               Start a conversation
-            </button>
+            </a>
             <button type="button" data-nav="sec-work" class="px-4 py-2.5 rounded-md text-sm font-medium hairline text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors cursor-pointer" style="background-color: color-mix(in srgb, var(--surface) 82%, transparent);">
               View case studies
             </button>
@@ -1913,25 +1914,82 @@
       </div>
     </section>
 
-    <!-- ==================== CONTACT SECTION ==================== -->
-    <section aria-labelledby="contact-sec-heading" class="py-16 sm:py-20 px-5 sm:px-8">
-      <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
-        <div class="max-w-xl space-y-2">
-          <h2 id="contact-sec-heading" class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[var(--fg)]">
-            Working through a hard systems problem?
-          </h2>
-          <p id="contact-sec-sub" class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
-            Reach out to discuss an architecture review, an embedded engineering build, or testing Qune Studio on your data stack.
-          </p>
+    <!-- ==================== CONTACT SECTION (INLINE FORM + RESEND API + FALLBACK) ==================== -->
+    <section id="sec-contact" aria-labelledby="contact-sec-heading" class="py-16 sm:py-20 px-5 sm:px-8">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="space-y-2">
+            <p class="text-xs font-mono uppercase tracking-wider text-[var(--fg-muted)]">Contact</p>
+            <h2 id="contact-sec-heading" class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[var(--fg)]">
+              Working through a hard systems problem?
+            </h2>
+            <p id="contact-sec-sub" class="text-sm sm:text-base text-[var(--fg-sec)] leading-relaxed">
+              Reach out to discuss an architecture review, an embedded engineering build, or testing Qune Studio on your data stack.
+            </p>
+          </div>
+
+          <div class="pt-4 hairline-t space-y-3">
+            <div class="text-xs font-mono text-[var(--fg-muted)]">Direct email</div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a href="mailto:contact@81.studio" class="px-3.5 py-2 rounded-md text-sm font-mono hairline text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors no-underline" style="background-color: var(--surface);">
+                contact@81.studio
+              </a>
+              <button type="button" id="copy-email-btn" class="px-3.5 py-2 rounded-md text-xs font-mono hairline text-[var(--fg-sec)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors cursor-pointer" style="background-color: var(--bg-subtle);">
+                Copy email
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <button type="button" id="footer-contact-btn" class="px-4 py-2.5 rounded-md text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">
-            Send a note
-          </button>
-          <button type="button" id="copy-email-btn" class="px-4 py-2.5 rounded-md text-sm font-mono hairline text-[var(--fg-sec)] hover:text-[var(--fg)] transition-colors cursor-pointer" style="background-color: var(--surface);">
-            contact@81.studio
-          </button>
+        <div class="lg:col-span-7 rounded-xl hairline p-6 sm:p-10" style="background-color: var(--surface);">
+          <form id="contact-form" action="/api/contact" method="post" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="contact-name" class="block text-xs text-[var(--fg-muted)] mb-1">Name</label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name" class="w-full rounded-md hairline px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)]" style="background-color: var(--bg);">
+              </div>
+              <div>
+                <label for="contact-email" class="block text-xs text-[var(--fg-muted)] mb-1">Work email</label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com" class="w-full rounded-md hairline px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)]" style="background-color: var(--bg);">
+              </div>
+            </div>
+
+            <div>
+              <label for="engage-topic" class="block text-xs text-[var(--fg-muted)] mb-1">Topic</label>
+              <select id="engage-topic" name="topic" class="w-full rounded-md hairline px-3 py-2 text-sm text-[var(--fg)]" style="background-color: var(--bg);">
+                <option value="Architecture & Design Review">Architecture &amp; design review (2–3 weeks)</option>
+                <option value="Embedded Systems Build">Embedded engineering build</option>
+                <option value="Qune Studio / AI Boundaries">Qune Studio &amp; AI agent boundaries</option>
+                <option value="ZK & Cryptography Advisory">ZK &amp; cryptography engineering</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="engage-body" class="block text-xs text-[var(--fg-muted)] mb-1">How can we help?</label>
+              <textarea id="engage-body" name="message" rows="4" required placeholder="Tell us briefly about your system, timeline, and goals..." class="w-full rounded-md hairline px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)]" style="background-color: var(--bg);"></textarea>
+            </div>
+
+            <div class="sr-only" aria-hidden="true">
+              <label for="contact-company">Company</label>
+              <input id="contact-company" name="company" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="submit" id="contact-submit-btn" class="px-4 py-2.5 rounded-md text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">
+                  Send a note
+                </button>
+                <a id="contact-mailto-link" href="mailto:contact@81.studio?subject=Studio81%3A%20Architecture%20%26%20Design%20Review" class="text-xs font-mono text-[var(--fg-sec)] hover:text-[var(--fg)] hover:underline no-underline whitespace-nowrap">
+                  Open in mail client &nearr;
+                </a>
+              </div>
+              <button type="button" id="copy-message-btn" hidden class="text-xs font-mono text-[var(--accent)] hover:underline cursor-pointer bg-transparent border-0 p-0">
+                Copy message
+              </button>
+            </div>
+
+            <p id="contact-status" role="status" aria-live="polite" class="text-xs font-mono text-[var(--fg-muted)] m-0"></p>
+          </form>
         </div>
       </div>
     </section>
@@ -1949,33 +2007,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Contact Modal -->
-  <dialog id="contact-dialog" closedby="any" aria-labelledby="contact-dialog-title" class="rounded-xl hairline p-6 max-w-md w-[calc(100%-2rem)] shadow-xl text-[var(--fg)]" style="background-color: var(--surface);">
-    <div class="flex items-start justify-between gap-4 mb-4">
-      <h1 id="contact-dialog-title" class="text-base font-semibold">Contact Studio81</h1>
-      <button type="button" id="close-dialog-x" aria-label="Close dialog" class="text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer bg-transparent border-0">&times;</button>
-    </div>
-    <form id="contact-form" method="dialog" class="space-y-3.5">
-      <div>
-        <label for="engage-topic" class="block text-xs text-[var(--fg-muted)] mb-1">Topic</label>
-        <select id="engage-topic" class="w-full rounded-md hairline px-3 py-2 text-sm text-[var(--fg)]" style="background-color: var(--bg);" autofocus>
-          <option value="Architecture & Design Review">Architecture &amp; design review (2–3 weeks)</option>
-          <option value="Embedded Systems Build">Embedded engineering build</option>
-          <option value="Qune Studio / AI Boundaries">Qune Studio &amp; AI agent boundaries</option>
-          <option value="ZK & Cryptography Advisory">ZK &amp; cryptography engineering</option>
-        </select>
-      </div>
-      <div>
-        <label for="engage-body" class="block text-xs text-[var(--fg-muted)] mb-1">How can we help?</label>
-        <textarea id="engage-body" rows="4" placeholder="Tell us briefly about your system, timeline, and goals..." class="w-full rounded-md hairline px-3 py-2 text-sm text-[var(--fg)]" style="background-color: var(--bg);"></textarea>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="submit" value="cancel" class="px-3 py-2 rounded-md text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer bg-transparent border-0">Cancel</button>
-        <button type="submit" value="send" class="px-4 py-2 rounded-md text-xs font-medium cursor-pointer" style="background-color: var(--accent-btn); color: var(--accent-btn-fg);">Open in mail client</button>
-      </div>
-    </form>
-  </dialog>
 
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-md hairline text-xs font-mono text-[var(--fg)] shadow-md" style="background-color: var(--surface);"></div>
 
@@ -2098,40 +2129,117 @@
   syncHeaderLayout(true);
 
   document.querySelectorAll("[data-nav]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
       closeNavMenu();
       const el = document.getElementById(btn.dataset.nav);
       if (el) el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      if (btn.dataset.focus) {
+        const focusEl = document.getElementById(btn.dataset.focus);
+        if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), reducedMotion ? 0 : 320);
+      }
     });
   });
 
-  // 3. Contact Dialog
-  const dialog = document.getElementById("contact-dialog");
-  if (!("closedBy" in HTMLDialogElement.prototype)) {
-    dialog.addEventListener("click", (e) => {
-      if (e.target !== dialog) return;
-      const r = dialog.getBoundingClientRect();
-      const inside = r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width;
-      if (!inside) dialog.close();
+  // 3. Inline Contact Form (POST /api/contact via Resend + direct mailto/copy fallback)
+  const contactForm = document.getElementById("contact-form");
+  const contactName = document.getElementById("contact-name");
+  const contactEmail = document.getElementById("contact-email");
+  const engageTopic = document.getElementById("engage-topic");
+  const engageBody = document.getElementById("engage-body");
+  const contactCompany = document.getElementById("contact-company");
+  const contactSubmitBtn = document.getElementById("contact-submit-btn");
+  const contactMailtoLink = document.getElementById("contact-mailto-link");
+  const copyMessageBtn = document.getElementById("copy-message-btn");
+  const contactStatus = document.getElementById("contact-status");
+
+  function buildMailtoUrl() {
+    const topic = (engageTopic && engageTopic.value) || "Studio81 Inquiry";
+    const name = (contactName && contactName.value.trim()) || "";
+    const email = (contactEmail && contactEmail.value.trim()) || "";
+    const msg = (engageBody && engageBody.value.trim()) || "";
+    const subject = encodeURIComponent("Studio81: " + topic + (name ? " (" + name + ")" : ""));
+    const bodyText = (name || email ? `From: ${name}${email ? " <" + email + ">" : ""}\n\n` : "") + msg;
+    return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+  }
+
+  function syncMailtoLink() {
+    if (contactMailtoLink) contactMailtoLink.href = buildMailtoUrl();
+  }
+
+  [contactName, contactEmail, engageTopic, engageBody].forEach((el) => {
+    if (el) el.addEventListener("input", syncMailtoLink);
+    if (el && el.tagName === "SELECT") el.addEventListener("change", syncMailtoLink);
+  });
+  syncMailtoLink();
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = contactName ? contactName.value.trim() : "";
+      const email = contactEmail ? contactEmail.value.trim() : "";
+      const topic = engageTopic ? engageTopic.value : "Studio81 Inquiry";
+      const message = engageBody ? engageBody.value.trim() : "";
+      const company = contactCompany ? contactCompany.value : "";
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        contactStatus.textContent = "Please enter a valid work email address.";
+        contactStatus.style.color = "var(--err)";
+        if (contactEmail) contactEmail.focus();
+        return;
+      }
+      if (!message || message.length < 8) {
+        contactStatus.textContent = "Please include a short note (at least 8 characters).";
+        contactStatus.style.color = "var(--err)";
+        if (engageBody) engageBody.focus();
+        return;
+      }
+
+      const origLabel = contactSubmitBtn.textContent;
+      contactSubmitBtn.disabled = true;
+      contactSubmitBtn.textContent = "Sending...";
+      contactStatus.textContent = "Sending note...";
+      contactStatus.style.color = "var(--fg-muted)";
+      if (copyMessageBtn) copyMessageBtn.hidden = true;
+
+      try {
+        const resp = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, topic, message, company })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          contactStatus.textContent = `Message sent. We will follow up at ${email}.`;
+          contactStatus.style.color = "var(--ok)";
+          contactForm.reset();
+          syncMailtoLink();
+          showToast("Message sent");
+        } else {
+          contactStatus.textContent = data.error || `Could not send automatically. Use Open in mail client or email ${CONTACT_EMAIL}.`;
+          contactStatus.style.color = "var(--amber)";
+          if (copyMessageBtn) copyMessageBtn.hidden = false;
+        }
+      } catch {
+        contactStatus.textContent = `Could not reach /api/contact. Use Open in mail client or email ${CONTACT_EMAIL}.`;
+        contactStatus.style.color = "var(--amber)";
+        if (copyMessageBtn) copyMessageBtn.hidden = false;
+      } finally {
+        contactSubmitBtn.disabled = false;
+        contactSubmitBtn.textContent = origLabel;
+      }
     });
   }
-  function openDialog() {
-    dialog.returnValue = "";
-    dialog.showModal();
+
+  if (copyMessageBtn) {
+    copyMessageBtn.addEventListener("click", () => {
+      const text = `To: ${CONTACT_EMAIL}\nSubject: Studio81: ${engageTopic ? engageTopic.value : ""}\nFrom: ${contactName ? contactName.value.trim() : ""} <${contactEmail ? contactEmail.value.trim() : ""}>\n\n${engageBody ? engageBody.value.trim() : ""}`;
+      navigator.clipboard?.writeText(text)
+        .then(() => showToast("Copied message to clipboard"))
+        .catch(() => showToast("Copy unavailable – use Open in mail client"));
+    });
   }
-  document.getElementById("header-contact-btn").addEventListener("click", openDialog);
-  document.getElementById("hero-contact-btn").addEventListener("click", openDialog);
-  document.getElementById("footer-contact-btn").addEventListener("click", openDialog);
-  document.getElementById("close-dialog-x").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => {
-    if (dialog.returnValue === "send") {
-      const subject = encodeURIComponent("Studio81: " + document.getElementById("engage-topic").value);
-      const body = encodeURIComponent(document.getElementById("engage-body").value || "");
-      window.open(`mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`, "_self");
-      showToast("Opened mail client");
-    }
-    dialog.returnValue = "";
-  });
+
   document.getElementById("copy-email-btn").addEventListener("click", () => {
     navigator.clipboard?.writeText(CONTACT_EMAIL)
       .then(() => showToast("Copied " + CONTACT_EMAIL))
