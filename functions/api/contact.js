@@ -118,7 +118,7 @@ export async function onRequestPost(context) {
           error: "Could not deliver via Cloudflare Email Service. Use contact@81.studio or Open in mail client below.",
           detail,
         },
-        502,
+        503,
         origin,
       );
     }
@@ -139,8 +139,8 @@ export async function onRequestPost(context) {
           },
           body: JSON.stringify({
             from: fromAddr,
-            to: toAddr,
-            replyTo: email,
+            to: [toAddr],
+            reply_to: email,
             subject,
             text,
           }),
@@ -156,7 +156,7 @@ export async function onRequestPost(context) {
             error: `Cloudflare Email Service returned HTTP ${resp.status}. Please use contact@81.studio directly.`,
             detail: detail.slice(0, 200),
           },
-          502,
+          503,
           origin,
         );
       }
@@ -174,7 +174,7 @@ export async function onRequestPost(context) {
           fallback: true,
           error: "Unable to reach Cloudflare Email Service right now. Please use contact@81.studio directly.",
         },
-        502,
+        503,
         origin,
       );
     }
