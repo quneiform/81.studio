@@ -14,16 +14,16 @@
   "inputs": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "CNAME": "6b64190ed11fcf38c89096e298a4019e6cec296c916016674eff0fc9ce749d29",
-    "functions/api/contact.js": "9ea06cb4a358c829c32a497bce32efc0f7f20979c243d3c878ff33312f595b2f",
+    "functions/api/contact.js": "a9f112b86748a38deefe93f9d4e209c8641ac172d5eb5cc1c06ef711e4d1bf04",
     "hradtoraed.wasm": "b74046d703591053ab3b3f0c244b1c1bcb771db35535d122ee4dcfa89deecca9",
-    "index.html": "34bd3fd30d91877bca8915a91cd64d1faced5f7c9fd25e3c3d923db0c10c9a8a"
+    "index.html": "9b094eef6643ddd7dcf3d50171b595785d04e33bb0027597cff7b1dedafa55e6"
   },
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "CNAME": "6b64190ed11fcf38c89096e298a4019e6cec296c916016674eff0fc9ce749d29",
-    "functions/api/contact.js": "9ea06cb4a358c829c32a497bce32efc0f7f20979c243d3c878ff33312f595b2f",
+    "functions/api/contact.js": "a9f112b86748a38deefe93f9d4e209c8641ac172d5eb5cc1c06ef711e4d1bf04",
     "hradtoraed.wasm": "b74046d703591053ab3b3f0c244b1c1bcb771db35535d122ee4dcfa89deecca9",
-    "index.html": "34bd3fd30d91877bca8915a91cd64d1faced5f7c9fd25e3c3d923db0c10c9a8a"
+    "index.html": "9b094eef6643ddd7dcf3d50171b595785d04e33bb0027597cff7b1dedafa55e6"
   },
-  "build": "d6147258816b14fbc19930987f08a0bd4f634910465ff865546433e4864d308f"
+  "build": "b388ecbb4dc6e99bfbc17aff9c34bcaacac9f436b1a540e19ecc18ab36d6d7b7"
 }
