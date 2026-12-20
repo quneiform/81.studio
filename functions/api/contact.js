@@ -1,6 +1,10 @@
-// Cloudflare Pages Function: POST /api/contact -> Resend API
-// Configure RESEND_API_KEY (secret) and optionally CONTACT_FROM / CONTACT_TO
-// in Cloudflare Pages -> studio81-landing -> Settings -> Environment variables.
+// Cloudflare Pages Function: POST /api/contact -> Cloudflare Email Service
+// Primary path: native `[[send_email]]` binding (`env.EMAIL`) configured in wrangler.toml.
+// Fallback path: Cloudflare Email Service REST API using `CF_EMAIL_API_TOKEN` + `CF_ACCOUNT_ID`.
+
+const DEFAULT_ACCOUNT_ID = "6b4c3a2c1e2e9efec84588045de443ba";
+const DEFAULT_FROM = "contact@81.studio";
+const DEFAULT_TO = "contact@81.studio";
 
 const ALLOWED_ORIGINS = new Set([
   "https://81.studio",
@@ -78,72 +82,111 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: "Please include a short note (at least 8 characters)." }, 400, origin);
   }
 
-  const apiKey = env && typeof env.RESEND_API_KEY === "string" ? env.RESEND_API_KEY.trim() : "";
-  if (!apiKey) {
-    return jsonResponse(
-      {
-        ok: false,
-        fallback: true,
-        error: "Direct mail API is not configured yet. Use contact@81.studio or Open in mail client below.",
-      },
-      503,
-      origin,
-    );
-  }
-
-  const fromAddr = (env.CONTACT_FROM && env.CONTACT_FROM.trim()) || "Studio81 Contact <contact@81.studio>";
-  const toAddr = (env.CONTACT_TO && env.CONTACT_TO.trim()) || "contact@81.studio";
-
-  const lines = [
+  const fromAddr = (env && typeof env.CONTACT_FROM === "string" && env.CONTACT_FROM.trim()) || DEFAULT_FROM;
+  const toAddr = (env && typeof env.CONTACT_TO === "string" && env.CONTACT_TO.trim()) || DEFAULT_TO;
+  const subject = `[Studio81] ${topic}${name ? ` (${name})` : ""}`;
+  const text = [
     `Topic: ${topic}`,
     `From: ${name ? `${name} <${email}>` : email}`,
     `Origin: ${origin || "81.studio"}`,
     `Timestamp: ${new Date().toISOString()}`,
     "",
     message,
-  ];
+  ].join("\n");
 
-  try {
-    const resp = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+  // 1. Primary path: Cloudflare Email Service native `send_email` binding
+  if (env && env.EMAIL && typeof env.EMAIL.send === "function") {
+    try {
+      const result = await env.EMAIL.send({
         from: fromAddr,
-        to: [toAddr],
-        reply_to: email,
-        subject: `[Studio81] ${topic}${name ? ` (${name})` : ""}`,
-        text: lines.join("\n"),
-      }),
-    });
-
-    if (!resp.ok) {
-      const detail = await resp.text().catch(() => "");
+        to: toAddr,
+        replyTo: email,
+        subject,
+        text,
+      });
+      return jsonResponse(
+        { ok: true, id: (result && (result.messageId || result.id)) || "sent", via: "cloudflare-email-binding" },
+        200,
+        origin,
+      );
+    } catch (err) {
+      const detail = err && err.message ? String(err.message).slice(0, 200) : "binding send error";
       return jsonResponse(
         {
           ok: false,
           fallback: true,
-          error: `Mail provider returned HTTP ${resp.status}. Please use contact@81.studio directly.`,
-          detail: detail.slice(0, 200),
+          error: "Could not deliver via Cloudflare Email Service. Use contact@81.studio or Open in mail client below.",
+          detail,
         },
         502,
         origin,
       );
     }
-
-    const data = await resp.json().catch(() => ({}));
-    return jsonResponse({ ok: true, id: data.id || "sent" }, 200, origin);
-  } catch {
-    return jsonResponse(
-      {
-        ok: false,
-        fallback: true,
-        error: "Unable to reach the mail provider right now. Please use contact@81.studio directly.",
-      },
-      502,
-      origin,
-    );
   }
+
+  // 2. Fallback path: Cloudflare Email Service REST API
+  const cfToken = env && typeof env.CF_EMAIL_API_TOKEN === "string" ? env.CF_EMAIL_API_TOKEN.trim() : "";
+  if (cfToken) {
+    const accountId = (env.CF_ACCOUNT_ID && env.CF_ACCOUNT_ID.trim()) || DEFAULT_ACCOUNT_ID;
+    try {
+      const resp = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${cfToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: fromAddr,
+            to: toAddr,
+            replyTo: email,
+            subject,
+            text,
+          }),
+        },
+      );
+
+      if (!resp.ok) {
+        const detail = await resp.text().catch(() => "");
+        return jsonResponse(
+          {
+            ok: false,
+            fallback: true,
+            error: `Cloudflare Email Service returned HTTP ${resp.status}. Please use contact@81.studio directly.`,
+            detail: detail.slice(0, 200),
+          },
+          502,
+          origin,
+        );
+      }
+
+      const data = await resp.json().catch(() => ({}));
+      return jsonResponse(
+        { ok: true, id: (data && data.result && data.result.message_id) || "sent", via: "cloudflare-email-api" },
+        200,
+        origin,
+      );
+    } catch {
+      return jsonResponse(
+        {
+          ok: false,
+          fallback: true,
+          error: "Unable to reach Cloudflare Email Service right now. Please use contact@81.studio directly.",
+        },
+        502,
+        origin,
+      );
+    }
+  }
+
+  return jsonResponse(
+    {
+      ok: false,
+      fallback: true,
+      error: "Cloudflare Email Service binding is not active yet. Use contact@81.studio or Open in mail client below.",
+    },
+    503,
+    origin,
+  );
 }
