@@ -1,0 +1,7 @@
+name = "studio81-landing"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[[send_email]]
+name = "EMAIL"
+destination_address = "contact@81.studio"

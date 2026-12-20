@@ -3,7 +3,7 @@
   "qrate": {
     "name": "81.studio.landing",
     "version": "0.5.0",
-    "manifest_sha256": "ed55fc497dc8e2baffa162b4f8b0dbf3d8cec35d5ee8552ba6cc67f96547d32d"
+    "manifest_sha256": "9ab7620ae9aee7697d2f9911ca573322639cfdd3658fc0ba6c78cc783d04c4cc"
   },
   "host": "81.studio",
   "interface": "static-site/1",
@@ -14,16 +14,18 @@
   "inputs": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "CNAME": "6b64190ed11fcf38c89096e298a4019e6cec296c916016674eff0fc9ce749d29",
-    "functions/api/contact.js": "9ea06cb4a358c829c32a497bce32efc0f7f20979c243d3c878ff33312f595b2f",
+    "functions/api/contact.js": "a9f112b86748a38deefe93f9d4e209c8641ac172d5eb5cc1c06ef711e4d1bf04",
     "hradtoraed.wasm": "b74046d703591053ab3b3f0c244b1c1bcb771db35535d122ee4dcfa89deecca9",
-    "index.html": "34bd3fd30d91877bca8915a91cd64d1faced5f7c9fd25e3c3d923db0c10c9a8a"
+    "index.html": "9b094eef6643ddd7dcf3d50171b595785d04e33bb0027597cff7b1dedafa55e6",
+    "wrangler.toml": "991f578932921f3762399fd00bfc8d73dfcc58da8720760ffc2568d61a9b2b86"
   },
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "CNAME": "6b64190ed11fcf38c89096e298a4019e6cec296c916016674eff0fc9ce749d29",
-    "functions/api/contact.js": "9ea06cb4a358c829c32a497bce32efc0f7f20979c243d3c878ff33312f595b2f",
+    "functions/api/contact.js": "a9f112b86748a38deefe93f9d4e209c8641ac172d5eb5cc1c06ef711e4d1bf04",
     "hradtoraed.wasm": "b74046d703591053ab3b3f0c244b1c1bcb771db35535d122ee4dcfa89deecca9",
-    "index.html": "34bd3fd30d91877bca8915a91cd64d1faced5f7c9fd25e3c3d923db0c10c9a8a"
+    "index.html": "9b094eef6643ddd7dcf3d50171b595785d04e33bb0027597cff7b1dedafa55e6",
+    "wrangler.toml": "991f578932921f3762399fd00bfc8d73dfcc58da8720760ffc2568d61a9b2b86"
   },
-  "build": "d6147258816b14fbc19930987f08a0bd4f634910465ff865546433e4864d308f"
+  "build": "ea71fc5670bc45384b6feb6e878f7033151e2fd3f47710a84afcda25b2233e5e"
 }
